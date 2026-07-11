@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💌 专属约会计划器</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", "PingFang SC", Roboto, "Helvetica Neue", sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #fce4ec 0%, #f3e5f5 40%, #e8eaf6 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 600px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 48px;
+            padding: 30px 24px;
+            box-shadow: 0 30px 60px rgba(156, 39, 176, 0.15),
+                        0 10px 20px rgba(0, 0, 0, 0.05),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-container::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(255, 182, 193, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .page {
+            display: none;
+            flex-direction: column;
+            gap: 24px;
+            animation: fadeSlide 0.4s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #4a148c;
+            text-align: center;
+            letter-spacing: 1px;
+            line-height: 1.3;
+        }
+
+        .title .highlight {
+            background: linear-gradient(135deg, #e91e63, #9c27b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6a1b9a;
+            font-size: 15px;
+            opacity: 0.8;
+            margin-top: -8px;
+        }
+
+        .hero-note {
+            text-align: center;
+            color: #6a1b9a;
+            font-size: 13px;
+            opacity: 0.72;
+            margin-top: -14px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 20px rgba(156, 39, 176, 0.25);
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e91e63, #9c27b0);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(156, 39, 176, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.5);
+            color: #4a148c;
+            border: 1.5px solid rgba(156, 39, 176, 0.25);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .invite-emoji {
+            font-size: 72px;
+            text-align: center;
+            animation: float 2.5s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .btn-yes {
+            padding: 16px 50px;
+            font-size: 22px;
+            background: linear-gradient(135deg, #f06292, #ec407a);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.4);
+            transition: all 0.25s ease;
+            font-weight: 700;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(233, 30, 99, 0.5);
+        }
+
+        .btn-no {
+            padding: 16px 40px;
+            font-size: 22px;
+            background: rgba(200, 200, 200, 0.3);
+            color: #7a4a8a;
+            border: 2px solid rgba(156, 39, 176, 0.2);
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #4a148c;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 14px 18px;
+            border-radius: 20px;
+            border: 1.5px solid rgba(156, 39, 176, 0.15);
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            font-size: 16px;
+            color: #2c1a3a;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #9c27b0;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 4px rgba(156, 39, 176, 0.1);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .category-item {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            padding: 18px 10px;
+            border-radius: 24px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.25s ease;
+            font-weight: 500;
+            color: #4a148c;
+        }
+
+        .category-item .emoji {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .category-item.selected {
+            border-color: #9c27b0;
+            background: rgba(156, 39, 176, 0.12);
+            box-shadow: 0 0 0 4px rgba(156, 39, 176, 0.08);
+        }
+
+        .category-item:active {
+            transform: scale(0.95);
+        }
+
+        .sub-options {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            border: 1px dashed rgba(156, 39, 176, 0.2);
+        }
+
+        .sub-options.open {
+            display: flex;
+        }
+
+        .sub-options .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag {
+            padding: 8px 18px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1.5px solid rgba(156, 39, 176, 0.15);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            color: #4a148c;
+        }
+
+        .tag.selected {
+            background: #9c27b0;
+            color: white;
+            border-color: #9c27b0;
+        }
+
+        .tag:active {
+            transform: scale(0.92);
+        }
+
+        .blindbox-btn {
+            background: linear-gradient(135deg, #ff6f00, #f57c00);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(255, 111, 0, 0.3);
+            width: 100%;
+        }
+
+        .blindbox-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 111, 0, 0.4);
+        }
+
+        .blindbox-btn:active {
+            transform: scale(0.95);
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 28px;
+            padding: 24px 20px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .summary-card .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(156, 39, 176, 0.08);
+            gap: 12px;
+        }
+
+        .summary-card .row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-card .label {
+            color: #6a1b9a;
+            opacity: 0.7;
+        }
+
+        .summary-card .value {
+            font-weight: 600;
+            color: #2c1a3a;
+            text-align: right;
+        }
+
+        .share-panel {
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 24px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .share-panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #4a148c;
+        }
+
+        .share-hint {
+            font-size: 13px;
+            color: #6a1b9a;
+            opacity: 0.78;
+            line-height: 1.5;
+        }
+
+        .share-link-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .share-link-input {
+            flex: 1;
+            border: 1.5px solid rgba(156, 39, 176, 0.15);
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 18px;
+            padding: 12px 14px;
+            font-size: 14px;
+            color: #4a148c;
+        }
+
+        .share-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .share-badge {
+            background: rgba(233, 30, 99, 0.1);
+            color: #ad1457;
+            font-size: 12px;
+            padding: 7px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(233, 30, 99, 0.14);
+        }
+
+        .penalty-box {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .penalty-box .big-emoji {
+            font-size: 80px;
+        }
+
+        .penalty-box .penalty-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #e91e63;
+            margin: 12px 0;
+        }
+
+        .diary-badge {
+            background: rgba(255, 215, 0, 0.15);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 40px;
+            padding: 8px 18px;
+            text-align: center;
+            font-weight: 600;
+            color: #6a1b9a;
+            font-size: 14px;
+            backdrop-filter: blur(4px);
+        }
+
+        .mt-16 { margin-top: 16px; }
+
+        @media (max-width: 460px) {
+            .app-container {
+                padding: 20px 16px;
+                border-radius: 32px;
+            }
+
+            .title { font-size: 24px; }
+            .btn-yes,
+            .btn-no { padding: 14px 30px; font-size: 18px; }
+        }
+
+        .poster-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .poster-loading.show {
+            display: flex;
+        }
+
+        .poster-loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .poster-stage {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 1080px;
+            height: 1920px;
+            padding: 84px;
+            background:
+                radial-gradient(circle at top right, rgba(255, 255, 255, 0.5), transparent 34%),
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.22), transparent 22%),
+                linear-gradient(180deg, #ffedf4 0%, #f4e9ff 45%, #e8f2ff 100%);
+            color: #38104d;
+            overflow: hidden;
+        }
+
+        .poster-stage::before,
+        .poster-stage::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(6px);
+        }
+
+        .poster-stage::before {
+            width: 360px;
+            height: 360px;
+            right: -80px;
+            top: -40px;
+            background: rgba(233, 30, 99, 0.14);
+        }
+
+        .poster-stage::after {
+            width: 420px;
+            height: 420px;
+            left: -110px;
+            bottom: 220px;
+            background: rgba(156, 39, 176, 0.12);
+        }
+
+        .poster-card {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            border-radius: 56px;
+            padding: 64px 58px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 32px 100px rgba(77, 16, 106, 0.12);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .poster-kicker {
+            font-size: 34px;
+            letter-spacing: 4px;
+            color: #c2185b;
+            font-weight: 700;
+        }
+
+        .poster-title {
+            font-size: 76px;
+            line-height: 1.08;
+            margin-top: 20px;
+            font-weight: 800;
+        }
+
+        .poster-subtitle {
+            margin-top: 22px;
+            font-size: 34px;
+            line-height: 1.6;
+            color: rgba(56, 16, 77, 0.82);
+        }
+
+        .poster-grid {
+            margin-top: 48px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .poster-item {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 30px;
+            padding: 28px;
+            min-height: 168px;
+            border: 1px solid rgba(156, 39, 176, 0.1);
+        }
+
+        .poster-item-label {
+            font-size: 24px;
+            color: #8e24aa;
+            opacity: 0.72;
+        }
+
+        .poster-item-value {
+            margin-top: 18px;
+            font-size: 42px;
+            line-height: 1.28;
+            font-weight: 700;
+        }
+
+        .poster-message {
+            margin-top: 28px;
+            padding: 34px 30px;
+            background: linear-gradient(135deg, rgba(233, 30, 99, 0.1), rgba(156, 39, 176, 0.08));
+            border-radius: 34px;
+            font-size: 34px;
+            line-height: 1.6;
+        }
+
+        .poster-footer {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .poster-link-box {
+            background: rgba(56, 16, 77, 0.06);
+            border-radius: 26px;
+            padding: 22px 24px;
+            border: 1px dashed rgba(56, 16, 77, 0.14);
+        }
+
+        .poster-link-label {
+            font-size: 22px;
+            color: rgba(56, 16, 77, 0.75);
+        }
+
+        .poster-link-value {
+            margin-top: 12px;
+            font-size: 26px;
+            line-height: 1.45;
+            word-break: break-all;
+        }
+
+        .poster-brand {
+            font-size: 24px;
+            color: rgba(56, 16, 77, 0.62);
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="page active" id="page-invite">
+        <div class="invite-emoji">💌</div>
+        <div class="title">亲爱的<span class="highlight">宝贝</span></div>
+        <div class="subtitle">今天想和你共度一段专属时光</div>
+        <div class="hero-note">这次做成了可分享版本，生成链接后更适合发到手机</div>
+        <div class="form-group">
+            <label>🙋 我的昵称</label>
+            <input type="text" id="fromNameInput" placeholder="比如：阿宇" value="我">
+        </div>
+        <div class="form-group">
+            <label>💞 对方昵称</label>
+            <input type="text" id="toNameInput" placeholder="比如：宝贝" value="宝贝">
+        </div>
+        <div style="text-align:center; font-size:20px; font-weight:600; color:#4a148c; margin:8px 0;">
+            你愿意和我约会吗？
+        </div>
+        <div class="btn-group">
+            <button class="btn-yes" id="btnYes">当然愿意！❤️</button>
+            <button class="btn-no" id="btnNo">不要 😝</button>
+        </div>
+        <div class="diary-badge" id="diaryBadge">📝 我们已约会 0 次</div>
+        <div style="text-align:center; font-size:13px; color:#9c27b0; opacity:0.5; margin-top:4px;">
+            💡 点「不要」会触发神秘惩罚哦
+        </div>
+    </div>
+
+    <div class="page" id="page-time">
+        <div style="font-size:40px; text-align:center;">📅</div>
+        <div class="title">选个<span class="highlight">好日子</span></div>
+        <div class="form-group">
+            <label>📍 日期</label>
+            <input type="date" id="datePicker" min="">
+        </div>
+        <div class="form-group">
+            <label>⏰ 时间</label>
+            <input type="time" id="timePicker" value="19:00">
+        </div>
+        <button class="btn btn-primary btn-block" id="btnTimeNext">下一步 →</button>
+    </div>
+
+    <div class="page" id="page-category">
+        <div style="font-size:36px; text-align:center;">🎡</div>
+        <div class="title">想和我<span class="highlight">怎么约</span>？</div>
+        <div class="category-grid">
+            <div class="category-item" data-category="dinner">
+                <span class="emoji">🍽️</span> 晚餐
+            </div>
+            <div class="category-item" data-category="movie">
+                <span class="emoji">🎬</span> 电影
+            </div>
+            <div class="category-item" data-category="coffee">
+                <span class="emoji">☕</span> 咖啡
+            </div>
+            <div class="category-item" data-category="adventure">
+                <span class="emoji">🎢</span> 冒险
+            </div>
+        </div>
+
+        <button class="blindbox-btn" id="blindboxBtn">🎲 让命运决定！(盲盒模式)</button>
+
+        <div class="sub-options" id="subOptions">
+            <div id="subContent"></div>
+        </div>
+
+        <button class="btn btn-success btn-block" id="btnCategoryNext" disabled>查看约会计划 ✓</button>
+    </div>
+
+    <div class="page" id="page-summary">
+        <div style="font-size:36px; text-align:center;">💖</div>
+        <div class="title">我们的<span class="highlight">约会计划</span></div>
+        <div class="summary-card" id="summaryCard">
+            <div class="row"><span class="label">🙋 发起人</span><span class="value" id="sumFromName">我</span></div>
+            <div class="row"><span class="label">💞 邀请给</span><span class="value" id="sumToName">宝贝</span></div>
+            <div class="row"><span class="label">📍 日期</span><span class="value" id="sumDate">-</span></div>
+            <div class="row"><span class="label">⏰ 时间</span><span class="value" id="sumTime">-</span></div>
+            <div class="row"><span class="label">🎡 方式</span><span class="value" id="sumCategory">-</span></div>
+            <div class="row"><span class="label">📘 详情</span><span class="value" id="sumDetail">-</span></div>
+        </div>
+
+        <div class="share-panel">
+            <div class="share-panel-title">分享给手机</div>
+            <div class="share-hint" id="shareHint">生成专属链接后，可以复制给对方；如果已经部署到网址上，手机点开就能直接看到同样的约会计划。</div>
+            <div class="share-link-row">
+                <input class="share-link-input" id="shareLinkInput" type="text" readonly placeholder="先生成约会计划，再创建分享链接">
+                <button class="btn btn-secondary" id="btnCopyLink">复制链接</button>
+            </div>
+            <div class="share-badges">
+                <span class="share-badge" id="shareStatusBadge">当前：本地模式</span>
+                <span class="share-badge" id="shareParamsBadge">待生成专属链接</span>
+            </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <button class="btn btn-primary btn-block" id="btnShare">📲 系统分享邀请</button>
+            <button class="btn btn-secondary btn-block" id="btnPoster">🖼️ 生成分享海报</button>
+            <button class="btn btn-secondary btn-block" id="btnReset">🔁 重新计划</button>
+        </div>
+    </div>
+
+    <div class="page" id="page-penalty">
+        <div class="penalty-box">
+            <div class="big-emoji">😝</div>
+            <div class="penalty-title">哼！罚你请我喝奶茶！</div>
+            <div style="font-size:60px; margin:16px 0;">🧋</div>
+            <div style="background: rgba(255,255,255,0.3); border-radius:20px; padding:20px; backdrop-filter:blur(4px);">
+                <div style="font-weight:700; color:#4a148c; font-size:20px;">🥤 波波奶茶 · 加珍珠</div>
+                <div style="font-size:14px; color:#6a1b9a; opacity:0.7;">扫码支付或抱抱抵账 🫶</div>
+                <div style="margin-top:12px; font-size:40px;">⬇️ 假装是付款码 ⬇️</div>
+                <div style="width:120px; height:120px; background:#fff; margin:12px auto; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:40px; border:2px dashed #9c27b0;">📱</div>
+            </div>
+            <button class="btn btn-primary btn-block mt-16" id="btnPenaltyReset">我错了，重新邀请 🙇</button>
+        </div>
+    </div>
+</div>
+
+<div class="poster-loading" id="posterLoading">
+    <div class="spinner"></div>
+    <span>生成浪漫海报中...</span>
+</div>
+
+<div class="poster-stage" id="posterStage" aria-hidden="true">
+    <div class="poster-card">
+        <div class="poster-kicker">DATE INVITATION</div>
+        <div class="poster-title" id="posterTitle">今晚，去约会吧</div>
+        <div class="poster-subtitle" id="posterSubtitle">我已经把时间和心动都安排好了，只差你点头。</div>
+        <div class="poster-grid">
+            <div class="poster-item">
+                <div class="poster-item-label">发起人</div>
+                <div class="poster-item-value" id="posterFromName">我</div>
+            </div>
+            <div class="poster-item">
+                <div class="poster-item-label">邀请对象</div>
+                <div class="poster-item-value" id="posterToName">宝贝</div>
+            </div>
+            <div class="poster-item">
+                <div class="poster-item-label">日期</div>
+                <div class="poster-item-value" id="posterDate">今天</div>
+            </div>
+            <div class="poster-item">
+                <div class="poster-item-label">时间</div>
+                <div class="poster-item-value" id="posterTime">19:00</div>
+            </div>
+            <div class="poster-item" style="grid-column: 1 / -1;">
+                <div class="poster-item-label">约会方式</div>
+                <div class="poster-item-value" id="posterCategory">晚餐</div>
+            </div>
+        </div>
+        <div class="poster-message" id="posterMessage">想认真地和你吃顿饭、散会儿步，把今天过成值得记住的一天。</div>
+        <div class="poster-footer">
+            <div class="poster-link-box">
+                <div class="poster-link-label">手机打开链接查看完整邀请</div>
+                <div class="poster-link-value" id="posterLinkText">待生成分享链接</div>
+            </div>
+            <div class="poster-brand">专属约会计划器 · 分享版</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let state = {
+        noCount: 0,
+        fromName: "我",
+        toName: "宝贝",
+        date: "",
+        time: "19:00",
+        category: "",
+        subDetail: "",
+        categoryLabel: "",
+        dateCount: 0,
+        shareUrl: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const pages = {
+        invite: $("page-invite"),
+        time: $("page-time"),
+        category: $("page-category"),
+        summary: $("page-summary"),
+        penalty: $("page-penalty")
+    };
+
+    let selectedCategory = "";
+
+    const categoryMap = {
+        dinner: { label: "🍽️ 晚餐", subs: ["🔥 火锅", "🍢 烧烤", "🍣 寿司", "🍝 意面", "🍔 汉堡"] },
+        movie: { label: "🎬 电影", subs: [] },
+        coffee: { label: "☕ 咖啡", subs: [] },
+        adventure: { label: "🎢 冒险", subs: [] }
+    };
+
+    function showPage(name) {
+        Object.keys(pages).forEach((key) => {
+            pages[key].classList.toggle("active", key === name);
+        });
+    }
+
+    function loadDiary() {
+        const saved = localStorage.getItem("love_diary_count");
+        state.dateCount = saved ? parseInt(saved, 10) : 0;
+        updateDiaryBadge();
+    }
+
+    function saveDiary() {
+        localStorage.setItem("love_diary_count", String(state.dateCount));
+    }
+
+    function updateDiaryBadge() {
+        $("diaryBadge").textContent = `📝 我们已约会 ${state.dateCount} 次`;
+    }
+
+    function handleNoClick() {
+        state.noCount += 1;
+        if (state.noCount >= 3) {
+            showPage("penalty");
+            state.noCount = 0;
+            return;
+        }
+
+        const btn = $("btnNo");
+        const maxX = Math.max(window.innerWidth - 150, 0);
+        const maxY = Math.max(window.innerHeight - 100, 0);
+        const x = Math.random() * maxX;
+        const y = Math.random() * maxY;
+
+        btn.style.position = "fixed";
+        btn.style.left = `${Math.min(x, maxX)}px`;
+        btn.style.top = `${Math.min(y, maxY)}px`;
+        btn.style.zIndex = "999";
+        btn.textContent = `😜 你还点？(${state.noCount}/3)`;
+    }
+
+    function setDateMin() {
+        const today = new Date().toISOString().split("T")[0];
+        $("datePicker").min = today;
+        if (!$("datePicker").value) {
+            $("datePicker").value = today;
+        }
+    }
+
+    function checkCategoryReady() {
+        const btn = $("btnCategoryNext");
+        if (!selectedCategory) {
+            btn.disabled = true;
+            return;
+        }
+
+        btn.disabled = selectedCategory === "dinner" && !state.subDetail;
+    }
+
+    function renderSubOptions(category) {
+        const container = $("subContent");
+        const data = categoryMap[category];
+        if (!data) return;
+
+        if (category === "dinner") {
+            let html = '<label style="font-weight:600;color:#4a148c;">🍽️ 选个好吃的：</label><div class="tag-group">';
+            data.subs.forEach((tag) => {
+                html += `<span class="tag" data-tag="${tag}">${tag}</span>`;
+            });
+            html += "</div>";
+            container.innerHTML = html;
+
+            container.querySelectorAll(".tag").forEach((el) => {
+                el.addEventListener("click", function () {
+                    container.querySelectorAll(".tag").forEach((tag) => tag.classList.remove("selected"));
+                    this.classList.add("selected");
+                    state.subDetail = this.dataset.tag;
+                    checkCategoryReady();
+                });
+            });
+        } else if (category === "movie") {
+            container.innerHTML = `
+                <label style="font-weight:600;color:#4a148c;">🎬 想看什么电影？</label>
+                <input type="text" id="movieInput" placeholder="输入电影名..." value="${state.subDetail}" style="padding:12px 16px;border-radius:20px;border:1.5px solid rgba(156,39,176,0.15);background:rgba(255,255,255,0.5);font-size:16px;">
+            `;
+
+            $("movieInput").addEventListener("input", function () {
+                state.subDetail = this.value.trim();
+                checkCategoryReady();
+            });
+        } else {
+            container.innerHTML = `
+                <label style="font-weight:600;color:#4a148c;">✏️ 补充说明（选填）</label>
+                <input type="text" id="customInput" placeholder="写点浪漫的备注..." value="${state.subDetail}" style="padding:12px 16px;border-radius:20px;border:1.5px solid rgba(156,39,176,0.15);background:rgba(255,255,255,0.5);font-size:16px;">
+            `;
+
+            $("customInput").addEventListener("input", function () {
+                state.subDetail = this.value.trim();
+                checkCategoryReady();
+            });
+        }
+
+        $("subOptions").classList.add("open");
+    }
+
+    function selectCategory(category) {
+        selectedCategory = category;
+        state.category = category;
+        state.categoryLabel = categoryMap[category].label;
+        state.subDetail = "";
+        renderSubOptions(category);
+        checkCategoryReady();
+    }
+
+    function blindbox() {
+        const keys = Object.keys(categoryMap);
+        const randomKey = keys[Math.floor(Math.random() * keys.length)];
+        const items = document.querySelectorAll(".category-item");
+        items.forEach((el) => el.classList.remove("selected"));
+
+        let count = 0;
+        const interval = setInterval(() => {
+            const idx = count % keys.length;
+            items.forEach((el) => el.classList.remove("selected"));
+            items[idx].classList.add("selected");
+            count += 1;
+
+            if (count > 15) {
+                clearInterval(interval);
+                items.forEach((el) => el.classList.remove("selected"));
+                const target = document.querySelector(`.category-item[data-category="${randomKey}"]`);
+                if (target) target.classList.add("selected");
+                selectCategory(randomKey);
+            }
+        }, 80);
+    }
+
+    function buildSummary() {
+        state.fromName = $("fromNameInput").value.trim() || "我";
+        state.toName = $("toNameInput").value.trim() || "宝贝";
+        state.date = $("datePicker").value;
+        state.time = $("timePicker").value;
+
+        $("sumFromName").textContent = state.fromName;
+        $("sumToName").textContent = state.toName;
+        $("sumDate").textContent = state.date || "未选";
+        $("sumTime").textContent = state.time || "未选";
+        $("sumCategory").textContent = state.categoryLabel || "未选";
+
+        let detail = state.subDetail || "（无额外备注）";
+        if (state.category === "dinner" && !state.subDetail) {
+            detail = "还没选好吃的 😋";
+        }
+
+        $("sumDetail").textContent = detail;
+        updateShareArtifacts();
+    }
+
+    function buildShareUrl() {
+        const params = new URLSearchParams();
+        params.set("from", state.fromName);
+        params.set("to", state.toName);
+        params.set("date", state.date);
+        params.set("time", state.time);
+        params.set("category", state.category);
+        params.set("detail", state.subDetail);
+
+        const query = params.toString();
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+            return `${window.location.origin}${window.location.pathname}?${query}`;
+        }
+
+        return `${window.location.href.split("?")[0]}?${query}`;
+    }
+
+    function buildShareText() {
+        const detail = state.subDetail ? `，细节是 ${state.subDetail}` : "";
+        return `${state.fromName} 想邀请 ${state.toName} 在 ${state.date} ${state.time} 一起 ${state.categoryLabel}${detail}。点开看看这份专属约会计划吧：${state.shareUrl}`;
+    }
+
+    function updatePosterContent() {
+        const detail = state.subDetail || "把这段时间留给彼此，好好见一面。";
+        $("posterTitle").textContent = `${state.fromName} 邀请 ${state.toName}`;
+        $("posterSubtitle").textContent = `${state.date || "今天"} ${state.time || "19:00"}，把普通的一天过成特别的一天。`;
+        $("posterFromName").textContent = state.fromName;
+        $("posterToName").textContent = state.toName;
+        $("posterDate").textContent = state.date || "今天";
+        $("posterTime").textContent = state.time || "19:00";
+        $("posterCategory").textContent = state.categoryLabel || "待定";
+        $("posterMessage").textContent = `约会细节：${detail}`;
+        $("posterLinkText").textContent = state.shareUrl || "待生成分享链接";
+    }
+
+    function refreshShareModeHint() {
+        const isWeb = window.location.protocol === "http:" || window.location.protocol === "https:";
+        $("shareStatusBadge").textContent = isWeb ? "当前：网页模式" : "当前：本地模式";
+        $("shareHint").textContent = isWeb
+            ? "这个页面现在已经在网页环境中，复制出来的链接可以直接发到手机或聊天工具里。"
+            : "现在打开的是本地文件。你依然可以生成链接预览，但想让手机直接访问，需要把它部署到一个网址或局域网地址。";
+    }
+
+    function updateShareArtifacts() {
+        state.shareUrl = buildShareUrl();
+        $("shareLinkInput").value = state.shareUrl;
+        $("shareParamsBadge").textContent = `已生成：${state.fromName} → ${state.toName}`;
+        updatePosterContent();
+    }
+
+    async function copyShareLink() {
+        if (!state.shareUrl) {
+            buildSummary();
+        }
+
+        try {
+            await navigator.clipboard.writeText(state.shareUrl);
+            alert("链接已复制，可以直接发给对方了。");
+        } catch (error) {
+            $("shareLinkInput").focus();
+            $("shareLinkInput").select();
+            alert("已帮你选中链接，手动复制一下就好。");
+        }
+    }
+
+    async function shareInvitation() {
+        if (!state.date || !state.categoryLabel) {
+            buildSummary();
+        }
+
+        const text = buildShareText();
+        const shareData = {
+            title: `${state.fromName} 的约会邀请`,
+            text,
+            url: state.shareUrl
+        };
+
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+                state.dateCount += 1;
+                saveDiary();
+                updateDiaryBadge();
+                return;
+            } catch (error) {
+                if (error && error.name === "AbortError") {
+                    return;
+                }
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(text);
+            alert("当前设备不支持系统分享，已把完整邀请文案复制到剪贴板。");
+        } catch (error) {
+            alert(`请手动复制这段邀请：\n\n${text}`);
+        }
+    }
+
+    function generatePoster() {
+        const overlay = $("posterLoading");
+        overlay.classList.add("show");
+
+        if (!state.shareUrl) {
+            buildSummary();
+        }
+
+        updatePosterContent();
+
+        html2canvas($("posterStage"), {
+            backgroundColor: null,
+            scale: 2,
+            useCORS: true,
+            logging: false
+        }).then((canvas) => {
+            overlay.classList.remove("show");
+            const link = document.createElement("a");
+            link.download = `分享海报_${state.date || "今天"}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }).catch((err) => {
+            overlay.classList.remove("show");
+            alert("生成海报失败，但计划依然浪漫 💖");
+            console.warn(err);
+        });
+    }
+
+    function resetApp() {
+        state.noCount = 0;
+        state.fromName = "我";
+        state.toName = "宝贝";
+        state.date = "";
+        state.time = "19:00";
+        state.category = "";
+        state.subDetail = "";
+        state.categoryLabel = "";
+        selectedCategory = "";
+        state.shareUrl = "";
+
+        document.querySelectorAll(".category-item").forEach((el) => el.classList.remove("selected"));
+        $("subOptions").classList.remove("open");
+        $("subContent").innerHTML = "";
+        $("btnCategoryNext").disabled = true;
+
+        $("fromNameInput").value = "我";
+        $("toNameInput").value = "宝贝";
+        setDateMin();
+        $("timePicker").value = "19:00";
+        showPage("invite");
+
+        const btn = $("btnNo");
+        btn.style.position = "static";
+        btn.style.left = "";
+        btn.style.top = "";
+        btn.style.zIndex = "";
+        btn.textContent = "不要 😝";
+        $("shareLinkInput").value = "";
+        $("shareParamsBadge").textContent = "待生成专属链接";
+        refreshShareModeHint();
+    }
+
+    function applySharedParams() {
+        const params = new URLSearchParams(window.location.search);
+        if (!params.toString()) {
+            return;
+        }
+
+        const from = params.get("from");
+        const to = params.get("to");
+        const date = params.get("date");
+        const time = params.get("time");
+        const category = params.get("category");
+        const detail = params.get("detail");
+
+        if (from) $("fromNameInput").value = from;
+        if (to) $("toNameInput").value = to;
+        if (date) $("datePicker").value = date;
+        if (time) $("timePicker").value = time;
+
+        if (categoryMap[category]) {
+            document.querySelectorAll(".category-item").forEach((item) => {
+                item.classList.toggle("selected", item.dataset.category === category);
+            });
+            selectedCategory = category;
+            state.category = category;
+            state.categoryLabel = categoryMap[category].label;
+            state.subDetail = detail || "";
+            renderSubOptions(category);
+
+            if (category === "dinner" && detail) {
+                document.querySelectorAll(".tag").forEach((tag) => {
+                    tag.classList.toggle("selected", tag.dataset.tag === detail);
+                });
+            }
+
+            if (category === "movie" && $("movieInput")) {
+                $("movieInput").value = detail || "";
+            }
+
+            if ((category === "coffee" || category === "adventure") && $("customInput")) {
+                $("customInput").value = detail || "";
+            }
+
+            buildSummary();
+            showPage("summary");
+        }
+    }
+
+    $("btnYes").addEventListener("click", () => showPage("time"));
+    $("btnNo").addEventListener("click", handleNoClick);
+
+    $("btnTimeNext").addEventListener("click", () => {
+        if (!$("datePicker").value) {
+            alert("选个日期呀！📅");
+            return;
+        }
+        showPage("category");
+    });
+
+    document.querySelectorAll(".category-item").forEach((el) => {
+        el.addEventListener("click", function () {
+            const cat = this.dataset.category;
+            document.querySelectorAll(".category-item").forEach((item) => item.classList.remove("selected"));
+            this.classList.add("selected");
+            selectCategory(cat);
+        });
+    });
+
+    $("blindboxBtn").addEventListener("click", blindbox);
+
+    $("btnCategoryNext").addEventListener("click", () => {
+        if (selectedCategory === "dinner" && !state.subDetail) {
+            alert("选个好吃的嘛！😋");
+            return;
+        }
+        buildSummary();
+        showPage("summary");
+    });
+
+    $("btnShare").addEventListener("click", shareInvitation);
+    $("btnCopyLink").addEventListener("click", copyShareLink);
+    $("btnPoster").addEventListener("click", generatePoster);
+    $("btnReset").addEventListener("click", resetApp);
+    $("btnPenaltyReset").addEventListener("click", resetApp);
+
+    setDateMin();
+    loadDiary();
+    $("timePicker").value = "19:00";
+    refreshShareModeHint();
+    applySharedParams();
+
+    console.log("💌 专属约会计划器分享版已加载，祝你们甜甜蜜蜜！");
+</script>
+</body>
+</html>
